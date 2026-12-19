@@ -1,0 +1,12 @@
+<a
+  *ngFor="let link of links; trackBy: trackById"
+  class="social-link"
+  [ngClass]="link.id"
+  [href]="link.url"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.aria-label]="link.label"
+  [title]="link.name"
+>
+  <fa-icon [icon]="link.icon" [fixedWidth]="true"></fa-icon>
+</a>

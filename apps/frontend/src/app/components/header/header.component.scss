@@ -73,6 +73,34 @@
   }
 }
 
+.left {
+  display: flex;
+  align-items: center;
+}
+
+// The social links appear once per screen size: in the top bar beside the menu button on narrow screens, so they are
+// visible without opening the drawer, and at the end of the navigation on wide screens.
+.social-mobile {
+  display: none;
+  margin-right: 4px;
+
+  @media screen and (max-width: 992px) {
+    display: flex;
+  }
+
+  @media screen and (max-width: 359px) {
+    margin-right: 0;
+  }
+}
+
+.social-desktop {
+  margin: 0 3px 0 9px;
+
+  @media screen and (max-width: 992px) {
+    display: none;
+  }
+}
+
 .logo-image {
   height: 48px;
   padding: 8px 0;
@@ -377,6 +405,11 @@ i {
     @media screen and (max-width: 992px) {
       display: inline-block;
     }
+
+    // Leaves room for the social links in the top bar of the narrowest phones.
+    @media screen and (max-width: 359px) {
+      width: 40px;
+    }
   }
 }
 
@@ -470,5 +503,31 @@ i {
     @media screen and (max-width: 992px) {
       right: 160px;
     }
+  }
+}
+
+// Between 993px and 1199px the menu, the search box and the social links get less room than the logo leaves them, so
+// the spacing is tighter there; 1200px and wider keep the original spacing. This block stays last so it wins over the
+// rules above that have the same specificity.
+@media screen and (min-width: 993px) and (max-width: 1199px) {
+  .menu {
+    margin: 0 1px;
+
+    > a,
+    > span {
+      padding: 0 8px;
+    }
+  }
+
+  .search {
+    margin: 0 1px;
+
+    input {
+      width: 80px;
+    }
+  }
+
+  .social-desktop {
+    margin-left: 6px;
   }
 }

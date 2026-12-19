@@ -7,7 +7,7 @@ import { RoutingModule } from './routing.module'
 import { HeaderComponent } from './components/header/header.component'
 import { HttpClientModule } from '@angular/common/http'
 import { FooterComponent } from './components/footer/footer.component'
-import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome'
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome'
 import { FormsModule } from '@angular/forms'
 import { NxModule } from '@nrwl/angular'
 import { ActionReducer, Store, StoreModule } from '@ngrx/store'
@@ -17,7 +17,7 @@ import { LoadersModule } from '@verseghy/ui'
 import { environment } from '../environments/environment'
 import { ServiceWorkerModule } from '@angular/service-worker'
 import { ToastComponent } from './components/toast/toast.component'
-import { faFacebookF } from '@fortawesome/free-brands-svg-icons'
+import { SocialLinksComponent } from './components/social-links/social-links.component'
 import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component'
 import { LayoutModule } from '@angular/cdk/layout'
 import { APOLLO_OPTIONS } from 'apollo-angular'
@@ -38,7 +38,7 @@ const stateSetter = (reducer: ActionReducer<any>): ActionReducer<any> => {
 export const NGRX_STATE = makeStateKey('NGRX_STATE')
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, ToastComponent, PageNotFoundComponent],
+  declarations: [AppComponent, HeaderComponent, FooterComponent, ToastComponent, PageNotFoundComponent, SocialLinksComponent],
   imports: [
     LayoutModule,
     BrowserModule.withServerTransition({ appId: 'serverApp' }),
@@ -74,9 +74,7 @@ export const NGRX_STATE = makeStateKey('NGRX_STATE')
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor(library: FaIconLibrary, private transferState: TransferState, private store: Store<any>) {
-    library.addIcons(faFacebookF)
-
+  constructor(private transferState: TransferState, private store: Store<any>) {
     const isBrowser = this.transferState.hasKey<any>(NGRX_STATE)
 
     if (isBrowser) {

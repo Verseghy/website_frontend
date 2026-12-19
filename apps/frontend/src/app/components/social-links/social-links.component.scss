@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 3px;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+}
+
+:host(.brand) {
+  gap: 8px;
+
+  .social-link {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.8rem;
+    transition: filter 300ms;
+
+    &:hover {
+      filter: brightness(1.15);
+    }
+
+    &.facebook {
+      background-color: #1877f2;
+    }
+
+    // Instagram's own gradient, so the glyph reads as Instagram at a glance.
+    &.instagram {
+      background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    }
+  }
+
+  // The narrowest phones fit the logo, both buttons and the menu button on one row only with smaller buttons.
+  @media screen and (max-width: 359px) {
+    gap: 4px;
+
+    .social-link {
+      width: 30px;
+      height: 30px;
+      font-size: 1.5rem;
+    }
+  }
+}
