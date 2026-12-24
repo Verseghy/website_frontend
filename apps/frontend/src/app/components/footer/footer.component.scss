@@ -15,6 +15,11 @@
   grid-gap: 60px;
   margin-bottom: 80px;
 
+  // The texts do not wrap, so just above each breakpoint 60px gaps would push the last column off the screen.
+  @media screen and (max-width: 1099px) {
+    column-gap: 3.5vw;
+  }
+
   @media screen and (max-width: 992px) {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -95,6 +100,39 @@
     img {
       height: 20px;
     }
+
+    // Shares the last column with KRÉTA, which has only two rows and leaves room below it.
+    .social-title {
+      margin-top: 24px;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+    }
+
+    .social-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+
+      &.facebook {
+        background: #1877f2;
+      }
+
+      // Instagram's own gradient.
+      &.instagram {
+        background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+      }
+    }
   }
 }
 
@@ -111,14 +149,6 @@
 
     span {
       line-height: 1.5;
-    }
-
-    .right {
-      font-size: 2rem;
-
-      a {
-        color: inherit;
-      }
     }
   }
 }

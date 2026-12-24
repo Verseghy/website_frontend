@@ -17,7 +17,7 @@ import { LoadersModule } from '@verseghy/ui'
 import { environment } from '../environments/environment'
 import { ServiceWorkerModule } from '@angular/service-worker'
 import { ToastComponent } from './components/toast/toast.component'
-import { faFacebookF } from '@fortawesome/free-brands-svg-icons'
+import { faFacebookF, faInstagram } from '@fortawesome/free-brands-svg-icons'
 import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component'
 import { LayoutModule } from '@angular/cdk/layout'
 import { APOLLO_OPTIONS } from 'apollo-angular'
@@ -75,7 +75,7 @@ export const NGRX_STATE = makeStateKey('NGRX_STATE')
 })
 export class AppModule {
   constructor(library: FaIconLibrary, private transferState: TransferState, private store: Store<any>) {
-    library.addIcons(faFacebookF)
+    library.addIcons(faFacebookF, faInstagram)
 
     const isBrowser = this.transferState.hasKey<any>(NGRX_STATE)
 
