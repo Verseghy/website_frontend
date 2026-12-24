@@ -41,5 +41,6 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subsink.unsubscribe()
+    this.searchFacade.leave()
   }
 }

@@ -1,123 +1,60 @@
-import { Injectable } from '@angular/core'
-import {BehaviorSubject, Observable, Subject} from 'rxjs'
-import { Post } from '../../../models/Post'
-import {Apollo, gql, QueryRef} from "apollo-angular";
-import {map, take} from "rxjs/operators";
-
-const QUERY = gql`
-  query Posts($featured: Boolean, $after: String, $before: String, $first: Int, $last: Int) {
-    posts(featured: $featured, after: $after, before: $before, first: $first, last: $last) {
-      edges {
-        node {
-          id
-          title
-          description
-          color
-          author {
-            name
-            image
-          }
-          date
-          indexImage
-          labels {
-            name
-            color
-          }
-        }
-      }
-      pageInfo {
-        endCursor
-        hasPreviousPage
-      }
-    }
-  }
-`
-
-interface PageInfo {
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-  startCursor: string
-  endCursor: string
-}
-
-interface Result {
-  posts: {
-    pageInfo: PageInfo
-    edges: {
-      node: Post
-      cursor: string
-    }[]
-  }
-}
+import { ErrorHandler, Inject, Injectable } from '@angular/core'
+import { HttpClient } from '@angular/common/http'
+import { EMPTY, Observable, Subject } from 'rxjs'
+import { catchError, exhaustMap, expand, filter, map, scan, shareReplay, take } from 'rxjs/operators'
+import { Post, PostList } from '../../../models/Post'
+import { API_URL } from '../../../api-url'
+import { limitedOnServer } from '../../../timeout.interceptor'
 
 @Injectable({
   providedIn: 'root',
 })
 export class RequestService {
-  listQuery: QueryRef<Result>
-  posts?: Post[]
-  pageInfo?: PageInfo
-  pageInfo$: Subject<PageInfo> = new BehaviorSubject<PageInfo>({hasPreviousPage: true, hasNextPage: false, startCursor: "", endCursor: ""})
+  private more$ = new Subject<void>()
 
-  constructor(private gql: Apollo) {
-    this.listQuery = this.gql.watchQuery<Result>({
-      query: QUERY,
-      variables: {
-        featured: false,
-        last: 20,
-      },
-      fetchPolicy: 'network-only'
-    })
+  // The pages loaded so far, as one list. After each page it waits for fetchMore() to ask for the next one; calls during
+  // a request are ignored, and after a failed request the next call asks for the same page again. All subscribers share
+  // the list. When the last of them has left, it is dropped, so the home page always opens with the newest posts.
+  private list$ = this.getPage().pipe(
+    expand(({ pageInfo }) =>
+      this.more$.pipe(
+        filter(() => pageInfo.hasPreviousPage),
+        exhaustMap(() => this.getPage(pageInfo.endCursor).pipe(catchError((error) => this.reportError(error)))),
+        take(1)
+      )
+    ),
+    scan((list, page) => ({ items: [...list.items, ...page.items], pageInfo: page.pageInfo })),
+    shareReplay({ bufferSize: 1, refCount: true })
+  )
 
-    const s = this.listQuery.valueChanges.subscribe(res => {
-      this.pageInfo = res.data.posts.pageInfo
-      this.pageInfo$.next(this.pageInfo)
-      s.unsubscribe()
-    })
-  }
+  constructor(private http: HttpClient, @Inject(API_URL) private apiURL: string, private errorHandler: ErrorHandler) {}
 
   async fetchMore() {
-    await this.listQuery.fetchMore({
-      variables: {
-        last: 20,
-        before: this.pageInfo.endCursor
-      },
-      updateQuery: (prev, { fetchMoreResult }) => {
-        this.pageInfo = fetchMoreResult.posts.pageInfo
-        this.pageInfo$.next(this.pageInfo)
-
-        return {
-          posts: {
-            edges: [...prev.posts.edges, ...fetchMoreResult.posts.edges],
-            pageInfo: fetchMoreResult.posts.pageInfo
-          }
-        }
-      }
-    })
+    this.more$.next()
   }
 
   hasPreviousPage(): Observable<boolean> {
-    return this.pageInfo$.pipe(map(e => e.hasPreviousPage))
+    return this.list$.pipe(map((list) => list.pageInfo.hasPreviousPage))
   }
 
   listPosts(): Observable<Post[]> {
-    return this.listQuery.valueChanges.pipe(map(res => {
-      return res.data.posts.edges.map(edge => edge.node)
-    }))
+    return this.list$.pipe(map((list) => list.items))
   }
 
   listFeaturedPosts(): Observable<Post[]> {
-    return this.gql.query<Result>({
-      query: QUERY,
-      variables: {
-        featured: true,
-        last: 20
-      }
-    }).pipe(
-      map(res => {
-        return res.data.posts.edges.map(edge => edge.node)
-      }),
-      take(1)
+    return this.http.get<PostList>(`${this.apiURL}/posts?featured=true&limit=20`, limitedOnServer).pipe(
+      map((list) => list.items),
+      shareReplay(1) // the component subscribes twice
     )
+  }
+
+  private getPage(before?: string): Observable<PostList> {
+    const cursor = before ? `&before=${encodeURIComponent(before)}` : ''
+    return this.http.get<PostList>(`${this.apiURL}/posts?limit=20${cursor}`, limitedOnServer)
+  }
+
+  private reportError(error: any): Observable<never> {
+    this.errorHandler.handleError(error)
+    return EMPTY
   }
 }
