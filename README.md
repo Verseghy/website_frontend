@@ -16,6 +16,10 @@ Run `ng generate app myapp` to generate an application. When using Nx, you can c
 
 Run `ng serve --project=myapp` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
 
+## Address of the REST API
+
+The posts, the search and the archive come from the REST API at `apiURL` in `apps/frontend/src/environments/`. The environment variable `API_URL` of the server (`node dist/frontend/server/main.js`) replaces it, for the server rendering and for the browser, so that the same image can serve another environment: `API_URL=https://example.org/api/v1`. The server does not start with a value that is not an absolute http or https address. `ng serve` does not read the variable; change `apiURL` in `environment.ts` there.
+
 ## Code scaffolding
 
 Run `ng generate component component-name --project=myapp` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.

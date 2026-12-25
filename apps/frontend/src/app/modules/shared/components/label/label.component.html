@@ -1,6 +1,6 @@
 <span
   [routerLink]="['/search', 'label', label.id]"
-  (click)="$event.stopPropagation()"
+  (click)="$event.stopPropagation(); $event.preventDefault()"
   [ngStyle]="{ background: label.color }"
   [ngClass]="{ dark: isDark }"
   >{{ label.name }}</span

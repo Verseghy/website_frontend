@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store'
 
 import * as fromSearch from './search.reducer'
 import * as SearchSelectors from './search.selectors'
-import { queryAuthor, queryLabel, queryTerm } from './search.actions'
+import { leaveSearch, queryAuthor, queryLabel, queryTerm } from './search.actions'
 
 @Injectable()
 export class SearchFacade {
@@ -24,5 +24,9 @@ export class SearchFacade {
 
   queryAuthor(authorID: number) {
     this.store.dispatch(queryAuthor({ authorID }))
+  }
+
+  leave() {
+    this.store.dispatch(leaveSearch())
   }
 }

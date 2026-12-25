@@ -15,6 +15,15 @@ export interface Post {
   backgroundDark?: boolean
 }
 
+/** A page of a post list, the newest post first. The next, older page is asked for with `before=<endCursor>`. */
+export interface PostList {
+  items: Post[]
+  pageInfo: {
+    endCursor: string | null
+    hasPreviousPage: boolean
+  }
+}
+
 export interface Author {
   id: number
   name: string

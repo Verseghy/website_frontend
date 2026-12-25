@@ -1,187 +1,45 @@
-import { Injectable } from '@angular/core'
+import { Inject, Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
-import { Observable } from 'rxjs'
-import { Post } from '../../../models/Post'
-import {Apollo, gql} from "apollo-angular";
-import {map, take} from "rxjs/operators";
+import { EMPTY, Observable } from 'rxjs'
+import { expand, map, reduce } from 'rxjs/operators'
+import { Post, PostList } from '../../../models/Post'
+import { API_URL } from '../../../api-url'
+import { limitedOnServer } from '../../../timeout.interceptor'
 
-const authorQUERY = gql`
-  query AuthorQuery($authorID: Int!) {
-    author(id: $authorID) {
-      posts {
-        edges {
-          node {
-            id
-            title
-            description
-            color
-            author {
-              name
-              image
-            }
-            date
-            indexImage
-            labels {
-              name
-              color
-            }
-          }
-        }
-        pageInfo {
-          endCursor
-          hasPreviousPage
-        }
-      }
-    }
-  }
-`
-
-const labelQUERY = gql`
-  query LabelQuery($labelID: Int!) {
-    label(id: $labelID) {
-      posts {
-        edges {
-          node {
-            id
-            title
-            description
-            color
-            author {
-              name
-              image
-            }
-            date
-            indexImage
-            labels {
-              name
-              color
-            }
-          }
-        }
-        pageInfo {
-          endCursor
-          hasPreviousPage
-        }
-      }
-    }
-  }
-`
-
-const termQUERY = gql`
-  query TermQuery($term: Int!) {
-    search(term: $term, last: 20) {
-      edges {
-        node {
-          id
-          title
-          description
-          color
-          author {
-            name
-            image
-          }
-          date
-          indexImage
-          labels {
-            name
-            color
-          }
-        }
-      }
-      pageInfo {
-        endCursor
-        hasPreviousPage
-      }
-    }
-  }
-`
-
-interface authorResult {
-  author: {
-    posts: {
-      pageInfo: PageInfo
-      edges: {
-        node: Post
-        cursor: string
-      }[]
-    }
-  }
-}
-
-interface PageInfo {
-  hasPreviousPage: boolean
-  hasNextPage: boolean
-  startCursor: string
-  endCursor: string
-}
-
-interface termResult {
-  search: {
-    pageInfo: PageInfo
-    edges: {
-      node: Post
-      cursor: string
-    }[]
-  }
-}
-
-interface labelResult {
-  label: {
-    posts: {
-      pageInfo: PageInfo
-      edges: {
-        node: Post
-        cursor: string
-      }[]
-    }
-  }
-}
+// The most posts that the API gives in one answer.
+const PAGE_SIZE = 100
+// Stops the loop of getAllPosts if the API never reports the last page: 2000 posts, far more than any author or label has.
+const MAX_PAGES = 20
 
 @Injectable({
   providedIn: 'root',
 })
 export class SearchService {
-  constructor(private gql: Apollo, private http: HttpClient) {}
+  constructor(private http: HttpClient, @Inject(API_URL) private apiURL: string) {}
 
   queryTerm(term: string): Observable<Post[]> {
-    return this.gql.query<termResult>({
-      query: termQUERY,
-      variables: {
-        term
-      }
-    }).pipe(
-      map(res => {
-        return res.data.search.edges.map(edge => edge.node)
-      }),
-      take(1)
-    )
+    return this.http
+      .get<PostList>(`${this.apiURL}/posts/search?limit=20&q=${encodeURIComponent(term)}`, limitedOnServer)
+      .pipe(map((list) => list.items))
   }
 
   queryLabel(labelID: number): Observable<Post[]> {
-    return this.gql.query<labelResult>({
-      query: labelQUERY,
-      variables: {
-        labelID
-      }
-    }).pipe(
-      map(res => {
-        return res.data.label.posts.edges.map(edge => edge.node)
-      }),
-      take(1)
-    )
+    return this.getAllPosts(`${this.apiURL}/labels/${labelID}/posts`)
   }
 
   queryAuthor(authorID: number): Observable<Post[]> {
-    return this.gql.query<authorResult>({
-      query: authorQUERY,
-      variables: {
-        authorID
-      }
-    }).pipe(
-      map(res => {
-        return res.data.author.posts.edges.map(edge => edge.node)
-      }),
-      take(1)
+    return this.getAllPosts(`${this.apiURL}/authors/${authorID}/posts`)
+  }
+
+  private getAllPosts(url: string): Observable<Post[]> {
+    return this.getPage(url).pipe(
+      expand(({ pageInfo }, index) => (pageInfo.hasPreviousPage && index + 1 < MAX_PAGES ? this.getPage(url, pageInfo.endCursor) : EMPTY)),
+      reduce((posts, list) => [...posts, ...list.items], [] as Post[])
     )
+  }
+
+  private getPage(url: string, before?: string): Observable<PostList> {
+    const cursor = before ? `&before=${encodeURIComponent(before)}` : ''
+    return this.http.get<PostList>(`${url}?limit=${PAGE_SIZE}${cursor}`, limitedOnServer)
   }
 }

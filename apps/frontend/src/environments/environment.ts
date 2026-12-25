@@ -7,6 +7,7 @@ export const environment = {
   hmr: false,
   origin: 'https://backend.microshift.verseghy-gimnazium.net',
   gqlURL: 'https://backend2.microshift.verseghy-gimnazium.net/graphql',
+  apiURL: 'https://backend3.microshift.verseghy-gimnazium.net/api/v1',
   firebase: {
     apiKey: 'AIzaSyCF0TKD1kp1YgihjB4SMAHkfIPp8euaNLQ',
     authDomain: 'vfg-honlap.firebaseapp.com',

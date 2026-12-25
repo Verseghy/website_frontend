@@ -2,19 +2,27 @@ import { Injectable } from '@angular/core'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 
 import * as SearchActions from './search.actions'
-import { catchError, concatMap, map } from 'rxjs/operators'
+import { catchError, concatMap, map, takeUntil } from 'rxjs/operators'
 import { of } from 'rxjs'
 import { SearchService } from '../../services/search.service'
 
+// Only the status of an error goes into the store: the server writes the state into the page as JSON, which a whole
+// HttpErrorResponse cannot always become.
 @Injectable()
 export class SearchEffects {
+  // Ends the running query, so that the rest of a long author or label list is not asked for in vain.
+  private stop$ = this.actions$.pipe(
+    ofType(SearchActions.queryTerm, SearchActions.queryLabel, SearchActions.queryAuthor, SearchActions.leaveSearch)
+  )
+
   queryTerm$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SearchActions.queryTerm),
       concatMap((action) =>
         this.service.queryTerm(action.term).pipe(
           map((posts) => SearchActions.loadSearchSuccess({ posts })),
-          catchError((error) => of(SearchActions.loadSearchFailure({ error })))
+          catchError(({ status }) => of(SearchActions.loadSearchFailure({ error: { status } }))),
+          takeUntil(this.stop$)
         )
       )
     )
@@ -26,7 +34,8 @@ export class SearchEffects {
       concatMap((action) =>
         this.service.queryLabel(action.labelID).pipe(
           map((posts) => SearchActions.loadSearchSuccess({ posts })),
-          catchError((error) => of(SearchActions.loadSearchFailure({ error })))
+          catchError(({ status }) => of(SearchActions.loadSearchFailure({ error: { status } }))),
+          takeUntil(this.stop$)
         )
       )
     )
@@ -38,7 +47,8 @@ export class SearchEffects {
       concatMap((action) =>
         this.service.queryAuthor(action.authorID).pipe(
           map((posts) => SearchActions.loadSearchSuccess({ posts })),
-          catchError((error) => of(SearchActions.loadSearchFailure({ error })))
+          catchError(({ status }) => of(SearchActions.loadSearchFailure({ error: { status } }))),
+          takeUntil(this.stop$)
         )
       )
     )

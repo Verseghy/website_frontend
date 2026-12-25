@@ -2,7 +2,7 @@
 {{ error$ | async }} -->
 <div class="container">
   <h1>Archívum</h1>
-  <p *ngIf="error$ | async" class="error">{{ error$ | async }}</p>
+  <p *ngIf="error$ | async" class="error">Ismeretlen hiba történt!</p>
   <verseghy-loaders [loader]="'ball-scale-ripple-multiple'" *ngIf="loading$ | async" [loaderClass]="'ball-loader'"></verseghy-loaders>
   <mat-accordion>
     <mat-expansion-panel *ngFor="let month of archivesList$ | async" (opened)="archiveExpanded({ year: month.year, month: month.month })">

@@ -8,7 +8,7 @@ export const SEARCH_FEATURE_KEY = 'search'
 export interface State {
   posts: Post[]
   loaded: boolean
-  error?: string | null
+  error?: { status: number } | null
 }
 
 export interface SearchPartialState {

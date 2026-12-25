@@ -7,6 +7,8 @@ export const queryLabel = createAction('[search] Load Search label query', props
 
 export const queryAuthor = createAction('[search] Load Search author query', props<{ authorID: number }>())
 
+export const leaveSearch = createAction('[search] Leave Search')
+
 export const loadSearchSuccess = createAction('[search] Load Search Success', props<{ posts: Post[] }>())
 
 export const loadSearchFailure = createAction('[search] Load Search Failure', props<{ error: any }>())
